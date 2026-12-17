@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập Số 2 - Bài 13. Điện Phân</title>
+    <!-- Tải Tailwind CSS và font chữ Roboto hỗ trợ tốt tiếng Việt -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f3ff;
+            color: #1f2937;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Chuẩn hóa hiển thị chỉ số trên/dưới hóa học để không làm lệch dòng trên điện thoại */
+        sub, sup {
+            font-size: 74%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+        sup { top: -0.45em; }
+        sub { bottom: -0.22em; }
+
+        .gradient-header { background: linear-gradient(135deg, #4c1d95, #6d28d9, #9333ea); }
+        .card-shadow { box-shadow: 0 4px 12px -2px rgba(88, 28, 135, 0.12), 0 2px 6px -1px rgba(88, 28, 135, 0.06); }
+        .section-card { transition: all 0.3s ease; box-shadow: 0 2px 8px -1px rgba(88, 28, 135, 0.08); }
+        @media (hover: hover) {
+            .section-card:hover { transform: translateY(-2px); box-shadow: 0 12px 20px -4px rgba(88, 28, 135, 0.14); }
+        }
+
+        /* Trạng thái phản hồi chấm điểm */
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .missed-answer { background-color: #fffbeb !important; border-color: #f59e0b !important; color: #92400e !important; }
+
+        .feedback-icon { font-weight: bold; margin-left: 6px; }
+        .correct-icon::after { content: " ✓"; color: #16a34a; }
+        .wrong-icon::after { content: " ✗"; color: #dc2626; }
+        .show-correct-text { display: block; font-size: 0.875rem; color: #15803d; margin-top: 4px; font-weight: 500; }
+
+        /* Kéo thả - tối ưu thao tác chạm trên điện thoại */
+        .draggable { cursor: grab; transition: transform 0.15s, box-shadow 0.15s; }
+        .draggable:active { cursor: grabbing; transform: scale(0.95); }
+        .draggable.selected { outline: 3px solid #7e22ce; box-shadow: 0 0 12px rgba(126, 34, 206, 0.55); transform: scale(1.05); }
+        .dropzone { border: 2px dashed #c084fc; transition: background-color 0.2s, border-color 0.2s; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .dropzone.dragover { background-color: #f3e8ff; border-color: #7e22ce; border-style: solid; }
+
+        /* Modal Quản trị */
+        #customModal { display: none; background-color: rgba(30, 16, 53, 0.55); }
+        #customModal.flex { display: flex !important; }
+    </style>
+</head>
+<body class="pb-16 overflow-x-hidden">
+
+    <!-- Nút Quản trị Giáo viên -->
+    <button type="button" onclick="promptAdmin()" aria-label="Quản trị giáo viên" class="fixed top-3 right-3 bg-purple-950/45 hover:bg-purple-950/70 border border-purple-200/30 text-white backdrop-blur-md p-2.5 rounded-full z-50 transition shadow-lg" title="Quản trị giáo viên">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+    </button>
+
+    <div class="max-w-4xl mx-auto mt-3 sm:mt-6 px-3 sm:px-4">
+        <!-- Tiêu đề & Thông tin học sinh -->
+        <div class="gradient-header text-white rounded-2xl pt-12 pb-6 px-4 sm:p-8 mb-6 sm:mb-8 card-shadow text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-15" style="background-image: radial-gradient(circle at 2px 2px, #f3e8ff 1px, transparent 0); background-size: 20px 20px;"></div>
+            <h2 class="text-xs sm:text-sm font-bold tracking-widest uppercase mb-2 text-purple-100">Phiếu Học Tập Số 2 • Hóa Học 12</h2>
+            <h1 class="text-2xl sm:text-4xl font-extrabold mb-5 sm:mb-6 drop-shadow-md leading-snug" id="display-title">BÀI 13. ĐIỆN PHÂN</h1>
+
+            <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-3 sm:p-4 max-w-2xl mx-auto flex flex-col sm:flex-row gap-3 relative z-10">
+                <input type="text" id="studentName" placeholder="Họ và tên học sinh..." class="flex-1 bg-white/20 border border-white/30 rounded-lg px-3.5 py-2.5 text-base text-white placeholder-purple-100/80 focus:outline-none focus:ring-2 focus:ring-purple-200">
+                <input type="text" id="studentClass" placeholder="Lớp (VD: 12A1)..." class="w-full sm:w-40 bg-white/20 border border-white/30 rounded-lg px-3.5 py-2.5 text-base text-white placeholder-purple-100/80 focus:outline-none focus:ring-2 focus:ring-purple-200">
+            </div>
+        </div>
+
+        <!-- Mục tiêu & Hướng dẫn -->
+        <div class="bg-white rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 card-shadow border-l-4 border-purple-600">
+            <h3 class="text-lg sm:text-xl font-bold text-purple-800 mb-3 flex items-center">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 shrink-0 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                MỤC TIÊU &amp; HƯỚNG DẪN
+            </h3>
+            <ul class="list-disc list-outside text-gray-700 space-y-2 ml-5 text-sm sm:text-base leading-relaxed">
+                <li>Trình bày được nguyên tắc (thứ tự) điện phân dung dịch và điện phân nóng chảy.</li>
+                <li>Xác định được quá trình xảy ra ở cathode, anode và phương trình hóa học của phản ứng điện phân.</li>
+                <li>Vận dụng kiến thức về điện phân giải thích các ứng dụng thực tiễn (sản xuất nhôm, mạ điện, tinh luyện đồng, sản xuất chlorine &ndash; kiềm).</li>
+                <li class="font-medium text-purple-800 bg-purple-50 border border-purple-100 rounded-lg p-2.5 mt-2 -ml-5 list-none text-sm leading-relaxed">👉 Học sinh hoàn thành 5 phần bài tập tương tác bên dưới (nối, điền khuyết, kéo thả sắp xếp, trắc nghiệm và vận dụng), sau đó bấm <b>&ldquo;Nộp bài &amp; Chấm điểm&rdquo;</b>.</li>
+            </ul>
+        </div>
+
+        <form id="worksheetForm" onsubmit="event.preventDefault(); gradeSubmit();">
+
+            <!-- Câu 1: Nối -->
+            <div id="section-1" class="section-card bg-white rounded-xl p-4 sm:p-6 mb-5 sm:mb-6 border-t-4 border-purple-500">
+                <div class="flex justify-between items-center gap-2 mb-3 sm:mb-4 border-b border-purple-100 pb-2.5">
+                    <h3 class="text-base sm:text-lg font-bold text-purple-800 uppercase">Câu 1. Nối (Ghép đôi tương ứng)</h3>
+                    <span class="bg-purple-100 text-purple-800 text-xs font-bold px-2.5 py-1 rounded shrink-0">Điểm: <span id="maxScore-s1">2</span></span>
+                </div>
+                <p class="font-medium text-gray-800 mb-4 text-sm sm:text-base leading-relaxed">Ghép mỗi quá trình/ứng dụng điện phân ở <b>Cột A</b> với sản phẩm chính hoặc đặc điểm tương ứng ở <b>Cột B</b> (với điện cực trơ).</p>
+                <div class="flex flex-col md:flex-row gap-5 sm:gap-6">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold mb-2.5 text-center bg-purple-100/80 text-purple-900 py-2 rounded-lg text-sm sm:text-base">Cột A (Quá trình điện phân)</h4>
+                        <div class="space-y-2.5">
+                            <div class="q-block flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border border-purple-100 p-3 rounded-lg bg-white" data-type="match" data-correct="C">
+                                <span class="font-semibold text-sm sm:text-base">1. Điện phân nóng chảy NaCl</span>
+                                <div class="flex items-center justify-end gap-1.5 min-w-0 max-w-full">
+                                    <select class="w-full sm:w-auto max-w-full border border-purple-200 rounded-lg px-2.5 py-2 outline-none focus:ring-2 ring-purple-400 font-bold text-purple-800 text-sm sm:text-base bg-purple-50/50">
+                                        <option value="">-- Chọn đáp án --</option>
+                                        <option value="A">A. Thu được Cu, O₂ và H₂SO₄</option>
+                                        <option value="B">B. Thu được NaOH, H₂ và Cl₂</option>
+                                        <option value="C">C. Thu được Na và Cl₂</option>
+                                        <option value="D">D. Thu được Al và O₂ (hòa tan cryolite)</option>
+                                        <option value="E">E. Vật cần mạ gắn ở cathode (&minus;)</option>
+                                    </select>
+                                    <span class="feedback-icon text-lg w-5 text-center shrink-0"></span>
+                                </div>
+                            </div>
+                            <div class="q-block flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border border-purple-100 p-3 rounded-lg bg-white" data-type="match" data-correct="D">
+                                <span class="font-semibold text-sm sm:text-base">2. Điện phân nóng chảy Al<sub>2</sub>O<sub>3</sub></span>
+                                <div class="flex items-center justify-end gap-1.5 min-w-0 max-w-full">
+                                    <select class="w-full sm:w-auto max-w-full border border-purple-200 rounded-lg px-2.5 py-2 outline-none focus:ring-2 ring-purple-400 font-bold text-purple-800 text-sm sm:text-base bg-purple-50/50">
+                                        <option value="">-- Chọn đáp án --</option>
+                                        <option value="A">A. Thu được Cu, O₂ và H₂SO₄</option>
+                                        <option value="B">B. Thu được NaOH, H₂ và Cl₂</option>
+                                        <option value="C">C. Thu được Na và Cl₂</option>
+                                        <option value="D">D. Thu được Al và O₂ (hòa tan cryolite)</option>
+                                        <option value="E">E. Vật cần mạ gắn ở cathode (&minus;)</option>
+                                    </select>
+                                    <span class="feedback-icon text-lg w-5 text-center shrink-0"></span>
+                                </div>
+                            </div>
+                            <div class="q-block flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border border-purple-100 p-3 rounded-lg bg-white" data-type="match" data-correct="B">
+                                <span class="font-semibold text-sm sm:text-base">3. Điện phân dd NaCl có màng ngăn</span>
+                                <div class="flex items-center justify-end gap-1.5 min-w-0 max-w-full">
+                                    <select class="w-full sm:w-auto max-w-full border border-purple-200 rounded-lg px-2.5 py-2 outline-none focus:ring-2 ring-purple-400 font-bold text-purple-800 text-sm sm:text-base bg-purple-50/50">
+                                        <option value="">-- Chọn đáp án --</option>
+                                        <option value="A">A. Thu được Cu, O₂ và H₂SO₄</option>
+                                        <option value="B">B. Thu được NaOH, H₂ và Cl₂</option>
+                                        <option value="C">C. Thu được Na và Cl₂</option>
+                                        <option value="D">D. Thu được Al và O₂ (hòa tan cryolite)</option>
+                                        <option value="E">E. Vật cần mạ gắn ở cathode (&minus;)</option>
+                                    </select>
+                                    <span class="feedback-icon text-lg w-5 text-center shrink-0"></span>
+                                </div>
+                            </div>
+                            <div class="q-block flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border border-purple-100 p-3 rounded-lg bg-white" data-type="match" data-correct="A">
+                                <span class="font-semibold text-sm sm:text-base">4. Điện phân dd CuSO<sub>4</sub></span>
+                                <div class="flex items-center justify-end gap-1.5 min-w-0 max-w-full">
+                                    <select class="w-full sm:w-auto max-w-full border border-purple-200 rounded-lg px-2.5 py-2 outline-none focus:ring-2 ring-purple-400 font-bold text-purple-800 text-sm sm:text-base bg-purple-50/50">
+                                        <option value="">-- Chọn đáp án --</option>
+                                        <option value="A">A. Thu được Cu, O₂ và H₂SO₄</option>
+                                        <option value="B">B. Thu được NaOH, H₂ và Cl₂</option>
+                                        <option value="C">C. Thu được Na và Cl₂</option>
+                                        <option value="D">D. Thu được Al và O₂ (hòa tan cryolite)</option>
+                                        <option value="E">E. Vật cần mạ gắn ở cathode (&minus;)</option>
+                                    </select>
+                                    <span class="feedback-icon text-lg w-5 text-center shrink-0"></span>
+                                </div>
+                            </div>
+                            <div class="q-block flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border border-purple-100 p-3 rounded-lg bg-white" data-type="match" data-correct="E">
+                                <span class="font-semibold text-sm sm:text-base">5. Kỹ thuật mạ điện</span>
+                                <div class="flex items-center justify-end gap-1.5 min-w-0 max-w-full">
+                                    <select class="w-full sm:w-auto max-w-full border border-purple-200 rounded-lg px-2.5 py-2 outline-none focus:ring-2 ring-purple-400 font-bold text-purple-800 text-sm sm:text-base bg-purple-50/50">
+                                        <option value="">-- Chọn đáp án --</option>
+                                        <option value="A">A. Thu được Cu, O₂ và H₂SO₄</option>
+                                        <option value="B">B. Thu được NaOH, H₂ và Cl₂</option>
+                                        <option value="C">C. Thu được Na và Cl₂</option>
+                                        <option value="D">D. Thu được Al và O₂ (hòa tan cryolite)</option>
+                                        <option value="E">E. Vật cần mạ gắn ở cathode (&minus;)</option>
+                                    </select>
+                                    <span class="feedback-icon text-lg w-5 text-center shrink-0"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold mb-2.5 text-center bg-purple-50 text-purple-900 border border-purple-100 py-2 rounded-lg text-sm sm:text-base">Cột B (Sản phẩm / Đặc điểm)</h4>
+                        <div class="space-y-2 sm:space-y-2.5 text-sm sm:text-base">
+                            <div class="border border-purple-100 p-2.5 sm:p-3 rounded-lg bg-purple-50/35 flex items-start"><span class="font-bold mr-2.5 text-purple-700">A.</span> <span>Thu được Cu, O<sub>2</sub> và dung dịch H<sub>2</sub>SO<sub>4</sub>.</span></div>
+                            <div class="border border-purple-100 p-2.5 sm:p-3 rounded-lg bg-purple-50/35 flex items-start"><span class="font-bold mr-2.5 text-purple-700">B.</span> <span>Thu được dung dịch NaOH, khí H<sub>2</sub> và khí Cl<sub>2</sub>.</span></div>
+                            <div class="border border-purple-100 p-2.5 sm:p-3 rounded-lg bg-purple-50/35 flex items-start"><span class="font-bold mr-2.5 text-purple-700">C.</span> <span>Thu được kim loại Na và khí Cl<sub>2</sub>.</span></div>
+                            <div class="border border-purple-100 p-2.5 sm:p-3 rounded-lg bg-purple-50/35 flex items-start"><span class="font-bold mr-2.5 text-purple-700">D.</span> <span>Thu được Al và O<sub>2</sub> (có hòa tan cryolite Na<sub>3</sub>AlF<sub>6</sub>).</span></div>
+                            <div class="border border-purple-100 p-2.5 sm:p-3 rounded-lg bg-purple-50/35 flex items-start"><span class="font-bold mr-2.5 text-purple-700">E.</span> <span>Vật cần mạ gắn ở cathode (&minus;), kim loại mạ gắn ở anode (+).</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Câu 2: Điền khuyết -->
+            <div id="section-2" class="section-card bg-white rounded-xl p-4 sm:p-6 mb-5 sm:mb-6 border-t-4 border-violet-500">
+                <div class="flex justify-between items-center gap-2 mb-3 sm:mb-4 border-b border-violet-100 pb-2.5">
+                    <h3 class="text-base sm:text-lg font-bold text-violet-800 uppercase">Câu 2. Điền khuyết</h3>
+                    <span class="bg-violet-100 text-violet-800 text-xs font-bold px-2.5 py-1 rounded shrink-0">Điểm: <span id="maxScore-s2">2</span></span>
+                </div>
+                <div class="q-block text-base sm:text-lg leading-loose" data-type="fill">
+                    <p>
+                        Trong bình điện phân: điện cực nối với cực âm của nguồn điện một chiều gọi là
+                        <select class="fill-blank border-b-2 border-violet-500 outline-none text-violet-800 font-bold bg-violet-50 px-2.5 py-1.5 my-1 mx-0.5 rounded-lg text-base" data-answer="cathode">
+                            <option value="">--Chọn--</option><option value="cathode">cathode</option><option value="anode">anode</option>
+                        </select>,
+                        tại đó xảy ra quá trình
+                        <select class="fill-blank border-b-2 border-violet-500 outline-none text-violet-800 font-bold bg-violet-50 px-2.5 py-1.5 my-1 mx-0.5 rounded-lg text-base" data-answer="khử">
+                            <option value="">--Chọn--</option><option value="oxi hóa">oxi hóa</option><option value="khử">khử</option>
+                        </select>;
+                        điện cực nối với cực dương của nguồn điện gọi là
+                        <select class="fill-blank border-b-2 border-violet-500 outline-none text-violet-800 font-bold bg-violet-50 px-2.5 py-1.5 my-1 mx-0.5 rounded-lg text-base" data-answer="anode">
+                            <option value="">--Chọn--</option><option value="cathode">cathode</option><option value="anode">anode</option>
+                        </select>,
+                        tại đó xảy ra quá trình
+                        <select class="fill-blank border-b-2 border-violet-500 outline-none text-violet-800 font-bold bg-violet-50 px-2.5 py-1.5 my-1 mx-0.5 rounded-lg text-base" data-answer="oxi hóa">
+                            <option value="">--Chọn--</option><option value="oxi hóa">oxi hóa</option><option value="khử">khử</option>
+                        </select>.
+                        Khi điện phân dung dịch chứa nhiều cation kim loại, cation có tính oxi hóa
+                        <select class="fill-blank border-b-2 border-violet-500 outline-none text-violet-800 font-bold bg-violet-50 px-2.5 py-1.5 my-1 mx-0.5 rounded-lg text-base" data-answer="mạnh hơn">
+                            <option value="">--Chọn--</option><option value="mạnh hơn">mạnh hơn</option><option value="yếu hơn">yếu hơn</option>
+                        </select>
+                        sẽ bị khử trước ở cathode.
+                    </p>
+                    <div class="feedback-msg hidden mt-3"></div>
+                </div>
+            </div>
+
+            <!-- Câu 3: Sắp xếp -->
+            <div id="section-3" class="section-card bg-white rounded-xl p-4 sm:p-6 mb-5 sm:mb-6 border-t-4 border-fuchsia-500">
+                <div class="flex justify-between items-center gap-2 mb-3 sm:mb-4 border-b border-fuchsia-100 pb-2.5">
+                    <h3 class="text-base sm:text-lg font-bold text-fuchsia-800 uppercase">Câu 3. Sắp xếp</h3>
+                    <span class="bg-fuchsia-100 text-fuchsia-800 text-xs font-bold px-2.5 py-1 rounded shrink-0">Điểm: <span id="maxScore-s3">1.5</span></span>
+                </div>
+                <div class="bg-purple-50/90 border border-purple-200 rounded-xl p-3 mb-3 text-xs sm:text-sm text-purple-950 leading-relaxed">
+                    <b>Dữ kiện chuẩn:</b> <i>E</i><sup>&deg;</sup>(Ag<sup>+</sup>/Ag) = +0,80 V; <i>E</i><sup>&deg;</sup>(Cu<sup>2+</sup>/Cu) = +0,34 V; <i>E</i><sup>&deg;</sup>(Fe<sup>2+</sup>/Fe) = &minus;0,44 V.
+                </div>
+                <p class="font-medium text-gray-800 mb-2 text-sm sm:text-base leading-relaxed">Khi điện phân dung dịch chứa đồng thời các ion <b>Ag<sup>+</sup>, Cu<sup>2+</sup>, Fe<sup>2+</sup></b> (nồng độ 1 M, điện cực trơ), hãy sắp xếp thứ tự các ion <b>bị khử tại cathode từ đầu tiên đến sau cùng</b>.</p>
+                <p class="text-xs sm:text-sm text-purple-800 bg-fuchsia-50/70 border border-fuchsia-200/80 rounded-lg px-3 py-2 mb-4">📱 <b>Thao tác trên điện thoại:</b> Chạm chọn thẻ ion ở kho bên dưới, sau đó chạm vào ô thứ tự tương ứng (hoặc kéo thả trực tiếp).</p>
+
+                <div class="flex flex-col items-center gap-3 sm:gap-5 bg-gradient-to-b from-purple-50 to-fuchsia-50/60 p-3 sm:p-6 rounded-xl border border-purple-200/80">
+                    <div class="flex items-center justify-center gap-1.5 sm:gap-4 text-base sm:text-lg font-bold w-full">
+                        <!-- Ô thả 1 -->
+                        <div class="q-block flex flex-col items-center" data-type="dragdrop" data-correct="Ag+">
+                            <span class="text-[11px] sm:text-xs font-semibold text-purple-900 mb-1.5 text-center">Bị khử thứ 1</span>
+                            <div class="dropzone w-[72px] h-[72px] sm:w-24 sm:h-24 bg-white rounded-xl shadow-inner relative" data-id="dz1" data-accept="Ag+"></div>
+                        </div>
+
+                        <span class="text-purple-700 text-xl sm:text-2xl font-extrabold mt-5">&rarr;</span>
+
+                        <!-- Ô thả 2 -->
+                        <div class="q-block flex flex-col items-center" data-type="dragdrop" data-correct="Cu2+">
+                            <span class="text-[11px] sm:text-xs font-semibold text-purple-900 mb-1.5 text-center">Bị khử thứ 2</span>
+                            <div class="dropzone w-[72px] h-[72px] sm:w-24 sm:h-24 bg-white rounded-xl shadow-inner relative" data-id="dz2" data-accept="Cu2+"></div>
+                        </div>
+
+                        <span class="text-purple-700 text-xl sm:text-2xl font-extrabold mt-5">&rarr;</span>
+
+                        <!-- Ô thả 3 -->
+                        <div class="q-block flex flex-col items-center" data-type="dragdrop" data-correct="Fe2+">
+                            <span class="text-[11px] sm:text-xs font-semibold text-purple-900 mb-1.5 text-center">Bị khử thứ 3</span>
+                            <div class="dropzone w-[72px] h-[72px] sm:w-24 sm:h-24 bg-white rounded-xl shadow-inner relative" data-id="dz3" data-accept="Fe2+"></div>
+                        </div>
+                    </div>
+
+                    <!-- Thanh chỉ hướng khoa học (tự xuống dòng mềm mại trên màn hình rất nhỏ) -->
+                    <div class="w-full max-w-md flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] sm:text-xs font-semibold text-purple-900 bg-white/90 border border-purple-200 rounded-lg px-3 py-1.5">
+                        <span>Bị khử đầu tiên (<i>E</i><sup>&deg;</sup> lớn nhất)</span>
+                        <span class="text-fuchsia-700 font-bold tracking-wide">thứ tự &rarr;</span>
+                        <span>Bị khử sau cùng</span>
+                    </div>
+
+                    <!-- Kho thẻ ion -->
+                    <div class="w-full border-t border-purple-200/70 pt-3 sm:pt-4 mt-1">
+                        <p class="text-xs text-center text-purple-700 mb-2.5 font-medium">Kho thẻ ion (Chạm để chọn / trả lại)</p>
+                        <div id="drag-pool" class="flex justify-center flex-wrap gap-3 sm:gap-5 min-h-[76px] p-2.5 sm:p-3 bg-white rounded-xl border border-dashed border-purple-300">
+                            <div id="item-fe" class="draggable w-14 h-14 sm:w-20 sm:h-20 text-base sm:text-lg bg-emerald-100 border-2 border-emerald-500 text-emerald-900 rounded-full flex items-center justify-center font-bold shadow-md select-none touch-none" draggable="true" data-match="Fe2+" onclick="handleItemClick(this, event)">
+                                Fe<sup>2+</sup>
+                            </div>
+                            <div id="item-ag" class="draggable w-14 h-14 sm:w-20 sm:h-20 text-base sm:text-lg bg-amber-100 border-2 border-amber-500 text-amber-900 rounded-full flex items-center justify-center font-bold shadow-md select-none touch-none" draggable="true" data-match="Ag+" onclick="handleItemClick(this, event)">
+                                Ag<sup>+</sup>
+                            </div>
+                            <div id="item-cu" class="draggable w-14 h-14 sm:w-20 sm:h-20 text-base sm:text-lg bg-purple-100 border-2 border-purple-500 text-purple-900 rounded-full flex items-center justify-center font-bold shadow-md select-none touch-none" draggable="true" data-match="Cu2+" onclick="handleItemClick(this, event)">
+                                Cu<sup>2+</sup>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="s3-feedback" class="hidden mt-3 text-sm"></div>
+            </div>
+
+            <!-- Câu 4: Chọn đáp án -->
+            <div id="section-4" class="section-card bg-white rounded-xl p-4 sm:p-6 mb-5 sm:mb-6 border-t-4 border-purple-600">
+                <div class="flex justify-between items-center gap-2 mb-3 sm:mb-4 border-b border-purple-100 pb-2.5">
+                    <h3 class="text-base sm:text-lg font-bold text-purple-800 uppercase">Câu 4. Chọn đáp án (Trắc nghiệm)</h3>
+                    <span class="bg-purple-100 text-purple-800 text-xs font-bold px-2.5 py-1 rounded shrink-0">Điểm: <span id="maxScore-s4">3</span></span>
+                </div>
+                <div class="space-y-5">
+                    <!-- Câu 4.1 -->
+                    <div class="q-block" data-type="mcq" data-correct="A">
+                        <p class="font-medium mb-3 text-sm sm:text-base leading-relaxed"><b>Câu 4.1:</b> Trong bình điện phân, điện cực nối với cực âm của nguồn điện một chiều được gọi là gì?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_1" value="A" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>A. Cathode (cực âm)</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_1" value="B" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>B. Anode (cực dương)</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_1" value="C" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>C. Cầu muối</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_1" value="D" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>D. Vôn kế</span></label>
+                        </div>
+                        <div class="feedback-msg hidden mt-2"></div>
+                    </div>
+
+                    <!-- Câu 4.2 -->
+                    <div class="q-block" data-type="mcq" data-correct="B">
+                        <p class="font-medium mb-3 text-sm sm:text-base leading-relaxed"><b>Câu 4.2:</b> Khi điện phân nóng chảy NaCl với các điện cực trơ, chất khí thoát ra ở anode (cực dương) là:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_2" value="A" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>A. H<sub>2</sub></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_2" value="B" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>B. Cl<sub>2</sub></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_2" value="C" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>C. O<sub>2</sub></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_2" value="D" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>D. N<sub>2</sub></span></label>
+                        </div>
+                        <div class="feedback-msg hidden mt-2"></div>
+                    </div>
+
+                    <!-- Câu 4.3 -->
+                    <div class="q-block" data-type="mcq" data-correct="A">
+                        <p class="font-medium mb-3 text-sm sm:text-base leading-relaxed"><b>Câu 4.3:</b> Khi điện phân dung dịch CuSO<sub>4</sub> với các điện cực trơ, kim loại bám vào cathode (cực âm) là:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_3" value="A" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>A. Cu</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_3" value="B" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>B. Fe</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_3" value="C" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>C. Zn</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_3" value="D" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>D. Ag</span></label>
+                        </div>
+                        <div class="feedback-msg hidden mt-2"></div>
+                    </div>
+
+                    <!-- Câu 4.4 -->
+                    <div class="q-block" data-type="mcq" data-correct="A">
+                        <p class="font-medium mb-3 text-sm sm:text-base leading-relaxed"><b>Câu 4.4:</b> Điện phân dung dịch NaCl bão hòa (có màng ngăn xốp, điện cực trơ) được dùng trong công nghiệp để sản xuất xút (NaOH) cùng với hai chất khí nào sau đây?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_4" value="A" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>A. H<sub>2</sub> và Cl<sub>2</sub></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_4" value="B" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>B. O<sub>2</sub> và Cl<sub>2</sub></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_4" value="C" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>C. H<sub>2</sub> và O<sub>2</sub></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_4" value="D" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>D. CO<sub>2</sub> và H<sub>2</sub></span></label>
+                        </div>
+                        <div class="feedback-msg hidden mt-2"></div>
+                    </div>
+
+                    <!-- Câu 4.5 -->
+                    <div class="q-block" data-type="mcq" data-correct="B">
+                        <p class="font-medium mb-3 text-sm sm:text-base leading-relaxed"><b>Câu 4.5:</b> Trong phương pháp mạ điện (ví dụ mạ bạc lên chiếc thìa bằng đồng), vật cần mạ được gắn vào điện cực nào của bình điện phân?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_5" value="A" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>A. Anode (cực dương)</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_5" value="B" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>B. Cathode (cực âm)</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_5" value="C" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>C. Cả hai điện cực</span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_5" value="D" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>D. Không nối với nguồn điện</span></label>
+                        </div>
+                        <div class="feedback-msg hidden mt-2"></div>
+                    </div>
+
+                    <!-- Câu 4.6 -->
+                    <div class="q-block" data-type="mcq" data-correct="C">
+                        <p class="font-medium mb-3 text-sm sm:text-base leading-relaxed"><b>Câu 4.6:</b> Cho dãy thế điện cực chuẩn: <i>E</i><sup>&deg;</sup>(Ag<sup>+</sup>/Ag) = +0,80 V; <i>E</i><sup>&deg;</sup>(Cu<sup>2+</sup>/Cu) = +0,34 V; <i>E</i><sup>&deg;</sup>(Zn<sup>2+</sup>/Zn) = &minus;0,76 V. Khi điện phân dung dịch chứa hỗn hợp ba ion Ag<sup>+</sup>, Cu<sup>2+</sup>, Zn<sup>2+</sup> (điện cực trơ), ion nào bị khử đầu tiên ở cathode?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_6" value="A" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>A. Zn<sup>2+</sup></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_6" value="B" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>B. Cu<sup>2+</sup></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_6" value="C" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>C. Ag<sup>+</sup></span></label>
+                            <label class="flex items-center p-3.5 border border-purple-100 rounded-xl hover:bg-purple-50 hover:border-purple-300 active:bg-purple-100 cursor-pointer transition text-sm sm:text-base"><input type="radio" name="mcq4_6" value="D" class="w-5 h-5 mr-3 text-purple-600 accent-purple-600 shrink-0"> <span>D. Cả ba ion bị khử cùng lúc</span></label>
+                        </div>
+                        <div class="feedback-msg hidden mt-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Câu 5: Vận dụng -->
+            <div id="section-5" class="section-card bg-white rounded-xl p-4 sm:p-6 mb-5 sm:mb-6 border-t-4 border-purple-700">
+                <div class="flex justify-between items-center gap-2 mb-3 sm:mb-4 border-b border-purple-100 pb-2.5">
+                    <h3 class="text-base sm:text-lg font-bold text-purple-900 uppercase">Câu 5. Vận dụng</h3>
+                    <span class="bg-purple-100 text-purple-900 text-xs font-bold px-2.5 py-1 rounded shrink-0">Điểm: <span id="maxScore-s5">1.5</span></span>
+                </div>
+                <p class="font-medium text-gray-800 mb-3 text-sm sm:text-base leading-relaxed">
+                    Trong công nghiệp, nhôm được sản xuất từ quặng bauxite bằng phương pháp điện phân nóng chảy <b>Al<sub>2</sub>O<sub>3</sub> hòa tan trong cryolite (Na<sub>3</sub>AlF<sub>6</sub>)</b> ở khoảng 900 &deg;C &ndash; 950 &deg;C với các điện cực than chì (graphite). Hãy trả lời các câu hỏi sau:
+                </p>
+
+                <div class="q-block space-y-3.5" data-type="fill">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-purple-50/45 p-3.5 rounded-xl border border-purple-100">
+                        <label class="font-medium text-gray-800 text-sm sm:text-base">1. Kim loại nhôm (Al) nóng chảy được thu ở điện cực nào?</label>
+                        <select class="fill-blank w-full sm:w-auto max-w-full border-2 border-purple-400 outline-none focus:ring-2 focus:ring-purple-300 text-purple-950 font-bold bg-white px-3 py-2.5 rounded-lg text-base" data-answer="cathode">
+                            <option value="">-- Chọn điện cực --</option>
+                            <option value="cathode">Cathode (cực âm)</option>
+                            <option value="anode">Anode (cực dương)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-purple-50/45 p-3.5 rounded-xl border border-purple-100">
+                        <label class="font-medium text-gray-800 text-sm sm:text-base">2. Khí nào thoát ra đầu tiên tại anode (trước khi phản ứng với than chì)?</label>
+                        <select class="fill-blank w-full sm:w-auto max-w-full border-2 border-purple-400 outline-none focus:ring-2 focus:ring-purple-300 text-purple-950 font-bold bg-white px-3 py-2.5 rounded-lg text-base" data-answer="O2">
+                            <option value="">-- Chọn chất khí --</option>
+                            <option value="O2">Khí oxygen (O₂)</option>
+                            <option value="H2">Khí hydrogen (H₂)</option>
+                            <option value="F2">Khí fluorine (F₂)</option>
+                        </select>
+                    </div>
+
+                    <!-- Xếp dọc ý 3 để câu hỏi và đáp án dài không bị ép hẹp trên màn hình vừa -->
+                    <div class="flex flex-col gap-2 bg-purple-50/45 p-3.5 rounded-xl border border-purple-100">
+                        <label class="font-medium text-gray-800 text-sm sm:text-base">3. Vì sao sau một thời gian, các điện cực than chì ở anode bị mòn dần và phải thay mới?</label>
+                        <select class="fill-blank w-full max-w-full border-2 border-purple-400 outline-none focus:ring-2 focus:ring-purple-300 text-purple-950 font-bold bg-white px-3 py-2.5 rounded-lg text-base" data-answer="O2 đốt cháy">
+                            <option value="">-- Chọn giải thích đúng --</option>
+                            <option value="O2 đốt cháy">Khí O₂ sinh ra ở nhiệt độ cao đốt cháy than chì thành CO, CO₂</option>
+                            <option value="Al hòa tan">Nhôm nóng chảy hòa tan điện cực than chì</option>
+                            <option value="cryolite ăn mòn">Cryolite phân hủy làm tan điện cực than chì</option>
+                        </select>
+                    </div>
+                    <div class="feedback-msg hidden mt-2 text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Nút nộp bài -->
+            <div class="text-center mt-8 mb-8">
+                <button type="submit" id="submitBtn" class="w-full sm:w-auto bg-gradient-to-r from-purple-700 via-violet-600 to-fuchsia-600 hover:from-purple-800 hover:via-violet-700 hover:to-fuchsia-700 active:scale-[0.99] text-white font-bold py-4 px-8 sm:px-12 rounded-2xl sm:rounded-full shadow-lg shadow-purple-500/25 transform transition text-lg sm:text-xl">
+                    NỘP BÀI &amp; CHẤM ĐIỂM
+                </button>
+            </div>
+
+            <!-- Hộp hiển thị kết quả (Ẩn ban đầu) -->
+            <div id="resultBox" class="hidden max-w-sm mx-auto bg-white rounded-2xl shadow-xl overflow-hidden mb-8 transform transition-all scale-95 border-2 border-purple-600 text-center">
+                <div class="bg-gradient-to-r from-purple-700 to-violet-600 p-4 text-white">
+                    <h3 class="text-xl sm:text-2xl font-bold">KẾT QUẢ CỦA EM</h3>
+                </div>
+                <div class="p-6 sm:p-8">
+                    <div class="text-5xl sm:text-6xl font-extrabold text-purple-700 mb-2">
+                        <span id="finalScoreDisplay">0</span> <span class="text-2xl text-gray-400 font-normal">/ <span id="totalMaxScoreDisplay">10</span></span>
+                    </div>
+                    <p class="text-gray-600 font-medium text-sm sm:text-base" id="studentNameResult">Chưa nhập tên</p>
+                    <p class="text-xs text-gray-500 mt-1" id="studentStatsResult"></p>
+                    <div class="mt-5 flex flex-wrap justify-center gap-2">
+                        <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="py-2 px-4 rounded-lg bg-purple-50 text-sm text-purple-700 font-semibold hover:bg-purple-100">Xem lại bài làm ⬆️</button>
+                        <button type="button" onclick="location.reload()" class="py-2 px-4 rounded-lg bg-gray-100 text-sm text-gray-700 font-semibold hover:bg-gray-200">Làm lại 🔄</button>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- Ghi nhớ -->
+        <div class="bg-gradient-to-br from-[#1e1035] via-[#2e1065] to-[#4c1d95] rounded-xl p-5 sm:p-6 text-white card-shadow relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 text-9xl text-white/5 font-serif">!</div>
+            <h3 class="text-lg sm:text-2xl font-bold text-amber-300 mb-4 flex items-center">
+                <svg class="w-6 h-6 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                GHI NHỚ SIÊU NHANH
+            </h3>
+            <ul class="space-y-3 font-medium text-purple-100 text-sm sm:text-base leading-relaxed">
+                <li class="flex items-start"><span class="text-fuchsia-300 mr-2 font-bold">1.</span> <span>Bình điện phân: <b>Cathode (&minus;)</b> xảy ra quá trình khử; <b>Anode (+)</b> xảy ra quá trình oxi hóa.</span></li>
+                <li class="flex items-start"><span class="text-fuchsia-300 mr-2 font-bold">2.</span> <span>Thứ tự điện phân ở cathode: Cation có tính oxi hóa mạnh hơn (<i>E</i><sup>&deg;</sup> lớn hơn) bị khử trước.</span></li>
+                <li class="flex items-start"><span class="text-fuchsia-300 mr-2 font-bold">3.</span> <span>Điện phân dd NaCl có màng ngăn thu được NaOH, H<sub>2</sub> (cathode) và Cl<sub>2</sub> (anode).</span></li>
+                <li class="flex items-start"><span class="text-fuchsia-300 mr-2 font-bold">4.</span> <span>Sản xuất Al: Điện phân nóng chảy Al<sub>2</sub>O<sub>3</sub> hòa tan trong cryolite (Na<sub>3</sub>AlF<sub>6</sub>) ở 900 &deg;C &ndash; 950 &deg;C.</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal Quản Trị Giáo Viên -->
+    <div id="customModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <!-- Header Modal -->
+            <div class="bg-purple-950 text-white p-4 flex justify-between items-center">
+                <h3 class="text-lg font-bold flex items-center">CÀI ĐẶT QUẢN TRỊ (GV)</h3>
+                <button type="button" onclick="closeAdmin()" class="text-purple-200 hover:text-white">&times; Đóng</button>
+            </div>
+            <!-- Body Modal -->
+            <div class="p-6 overflow-y-auto flex-1 bg-purple-50/40">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tên bài học</label>
+                        <input type="text" id="admin-title" class="w-full border border-purple-200 rounded p-2 focus:ring-2 focus:ring-purple-500 outline-none" value="BÀI 13. ĐIỆN PHÂN">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tổng điểm toàn phiếu</label>
+                        <input type="number" id="admin-totalScore" step="0.5" min="1" class="w-full border border-purple-200 rounded p-2 focus:ring-2 focus:ring-purple-500 outline-none font-bold text-purple-700" value="10" oninput="checkAdminPoints()" onchange="checkAdminPoints()">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Link Web App Google Apps Script (Lưu kết quả vào Google Sheets)</label>
+                        <input type="url" id="admin-webAppUrl" class="w-full border border-purple-200 rounded p-2 focus:ring-2 focus:ring-purple-500 outline-none text-sm font-mono" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveWebAppUrl(this.value)">
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-purple-900 border-b border-purple-200 pb-2 mb-4">Cấu hình cấu trúc điểm (Bật/Tắt và phân bổ)</h4>
+                <div class="space-y-3" id="admin-sections-config">
+                    <!-- Được sinh tự động bằng JavaScript -->
+                </div>
+
+                <div id="admin-warning" class="mt-4 p-3 bg-red-100 text-red-700 rounded hidden text-sm font-bold">
+                    Cảnh báo: Tổng điểm các phần (<span id="sumPts">0</span>) KHÔNG BẰNG Tổng điểm toàn phiếu (<span id="tgtPts">0</span>). Vui lòng điều chỉnh lại!
+                </div>
+            </div>
+            <!-- Footer Modal -->
+            <div class="bg-purple-50 p-4 border-t border-purple-100 flex justify-end gap-3">
+                <button type="button" onclick="closeAdmin()" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">Hủy</button>
+                <button type="button" onclick="saveAdmin()" class="px-4 py-2 bg-purple-700 text-white rounded hover:bg-purple-800 font-bold">Lưu Cấu Hình</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Mật khẩu -->
+    <div id="pwdModal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 bg-purple-950/60 backdrop-blur-sm">
+        <div class="bg-white p-6 rounded-xl shadow-xl w-80 text-center border border-purple-100">
+            <h3 class="font-bold text-lg mb-4 text-purple-950">Mật khẩu Quản trị</h3>
+            <input type="password" id="adminPwd" class="w-full border-2 border-purple-200 rounded p-2 text-center text-xl tracking-widest focus:border-purple-600 outline-none mb-4" placeholder="****">
+            <div class="flex gap-2">
+                <button type="button" onclick="closePwdModal()" class="flex-1 py-2 bg-gray-200 rounded hover:bg-gray-300">Hủy</button>
+                <button type="button" onclick="verifyPwd()" class="flex-1 py-2 bg-purple-800 text-white rounded hover:bg-purple-900 font-bold">Vào</button>
+            </div>
+            <p class="text-red-500 text-sm mt-2 hidden" id="pwdError">Sai mật khẩu!</p>
+        </div>
+    </div>
+
+    <!-- Modal Thông báo (thay cho alert() mặc định) -->
+    <div id="alertModal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-purple-950/45">
+        <div class="bg-white p-6 rounded-xl shadow-xl w-80 text-center transform transition-transform scale-95 border border-purple-100" id="alertModalContent">
+            <h3 class="font-bold text-lg mb-2 text-purple-950" id="alertTitle">Thông báo</h3>
+            <p class="text-gray-600 mb-6 text-sm sm:text-base leading-relaxed" id="alertMsg"></p>
+            <button type="button" onclick="closeAlert()" class="w-full py-2 bg-purple-700 text-white rounded hover:bg-purple-800 font-bold">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        // Đường dẫn Web App Google Apps Script lưu kết quả học sinh vào Google Sheets
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeWyG-3pQo5E_kywbpNnjtdUnmnjYdkoGWzs_SFlbRF_8OmTIFFQp3Ja5sV9V0AokT5g/exec";
+
+        // --- Quản lý cấu hình & trạng thái phiếu học tập ---
+        const STORAGE_KEY = 'pht_dienphan_v2_config';
+
+        const defaultConfig = {
+            title: "BÀI 13. ĐIỆN PHÂN",
+            totalScore: 10,
+            webAppUrl: GOOGLE_SCRIPT_URL,
+            sections: {
+                s1: { id: "section-1", name: "Câu 1: Nối", enabled: true, score: 2 },
+                s2: { id: "section-2", name: "Câu 2: Điền khuyết", enabled: true, score: 2 },
+                s3: { id: "section-3", name: "Câu 3: Sắp xếp", enabled: true, score: 1.5 },
+                s4: { id: "section-4", name: "Câu 4: Trắc nghiệm (6 câu)", enabled: true, score: 3 },
+                s5: { id: "section-5", name: "Câu 5: Vận dụng", enabled: true, score: 1.5 }
+            }
+        };
+
+        let currentConfig = JSON.parse(JSON.stringify(defaultConfig));
+        let isSubmitted = false;
+        let dndInitialized = false;
+
+        // Tải cấu hình đã lưu từ LocalStorage (nếu có) và tự đồng bộ link Web App mới
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && typeof parsed === 'object') {
+                    // Tự động chuyển sang đường dẫn Web App mới nếu trình duyệt đang lưu các link cũ
+                    if (
+                        !parsed.webAppUrl ||
+                        parsed.webAppUrl.includes('AKfycbysgDwn7oFVRbnPPvFsI5kE9mM4McY9PZYQN61YTIfDWZxGDMnR_sG5VY1guaud-C0e') ||
+                        parsed.webAppUrl.includes('AKfycbypfQQp68OL8iv84fRYzoTnlLCM96LsHA0DKNPWyi0kMsu7gRDcmkMP7B30e7D3o3Vh') ||
+                        parsed.webAppUrl.includes('AKfycbxIA2-9Uotj_hvJ5tgnxbKATDydp3mPsZ1iJ5kZMnvcPAMKLuuf8n4SjW-5lz0gVdi8rA')
+                    ) {
+                        parsed.webAppUrl = GOOGLE_SCRIPT_URL;
+                    }
+                    // Gộp cấu hình an toàn để tránh thiếu khóa
+                    currentConfig = {
+                        title: parsed.title || defaultConfig.title,
+                        totalScore: Number(parsed.totalScore) > 0 ? Number(parsed.totalScore) : defaultConfig.totalScore,
+                        webAppUrl: parsed.webAppUrl || GOOGLE_SCRIPT_URL,
+                        sections: { ...defaultConfig.sections, ...(parsed.sections || {}) }
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+                }
+            }
+        } catch (e) {
+            console.error("Lỗi đọc cấu hình từ LocalStorage:", e);
+        }
+
+        /**
+         * Lưu riêng đường dẫn Web App Google Apps Script khi giáo viên chỉnh sửa
+         */
+        function saveWebAppUrl(url) {
+            currentConfig.webAppUrl = (url || "").trim();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+            } catch (e) {
+                console.error("Lỗi lưu Web App URL:", e);
+            }
+        }
+
+        /**
+         * Khởi tạo giao diện phiếu học tập theo cấu hình hiện tại
+         */
+        function initApp() {
+            const titleEl = document.getElementById('display-title');
+            const totalMaxEl = document.getElementById('totalMaxScoreDisplay');
+            const urlInput = document.getElementById('admin-webAppUrl');
+
+            if (titleEl) titleEl.innerText = currentConfig.title;
+            if (totalMaxEl) totalMaxEl.innerText = currentConfig.totalScore;
+            if (urlInput) {
+                urlInput.value = currentConfig.webAppUrl || GOOGLE_SCRIPT_URL;
+            }
+
+            // Hiển thị/ẩn và cập nhật điểm tối đa của từng phần câu hỏi
+            for (const key in currentConfig.sections) {
+                const secConfig = currentConfig.sections[key];
+                const el = document.getElementById(secConfig.id);
+                const maxBadge = document.getElementById(`maxScore-${key}`);
+                if (el) {
+                    el.style.display = secConfig.enabled ? 'block' : 'none';
+                }
+                if (maxBadge) {
+                    maxBadge.innerText = secConfig.score;
+                }
+            }
+
+            if (!dndInitialized) {
+                setupDragAndDrop();
+                dndInitialized = true;
+            }
+        }
+
+        // --- Hệ thống hộp thoại thông báo tùy chỉnh (không dùng alert()) ---
+        function showAlert(title, msg) {
+            document.getElementById('alertTitle').innerText = title;
+            document.getElementById('alertMsg').innerText = msg;
+            const modal = document.getElementById('alertModal');
+            const content = document.getElementById('alertModalContent');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => content.classList.remove('scale-95'), 10);
+        }
+
+        function closeAlert() {
+            const modal = document.getElementById('alertModal');
+            const content = document.getElementById('alertModalContent');
+            content.classList.add('scale-95');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * Nộp bài, chấm điểm tự động toàn bộ các phần đang bật và gửi dữ liệu sang Google Sheets
+         */
+        function gradeSubmit() {
+            if (isSubmitted) return;
+
+            const nameInput = document.getElementById('studentName');
+            const classInput = document.getElementById('studentClass');
+            const name = nameInput.value.trim();
+            const className = classInput.value.trim();
+
+            if (!name) {
+                showAlert("Thiếu thông tin", "Vui lòng nhập Họ và tên trước khi nộp bài!");
+                nameInput.focus();
+                return;
+            }
+
+            let totalAchievedScore = 0;
+            const stats = {
+                correct: 0,
+                answered: 0,
+                total: 0,
+                wrongQuestionsList: [],
+                wrongDetailsList: []
+            };
+
+            // Chấm điểm từng phần đang bật
+            if (currentConfig.sections.s1 && currentConfig.sections.s1.enabled) {
+                totalAchievedScore += gradeSection('section-1', 'match', Number(currentConfig.sections.s1.score) || 0, stats, 'Câu 1');
+            }
+            if (currentConfig.sections.s2 && currentConfig.sections.s2.enabled) {
+                totalAchievedScore += gradeSection('section-2', 'fill', Number(currentConfig.sections.s2.score) || 0, stats, 'Câu 2');
+            }
+            if (currentConfig.sections.s3 && currentConfig.sections.s3.enabled) {
+                totalAchievedScore += gradeSection('section-3', 'dragdrop', Number(currentConfig.sections.s3.score) || 0, stats, 'Câu 3');
+            }
+            if (currentConfig.sections.s4 && currentConfig.sections.s4.enabled) {
+                totalAchievedScore += gradeSection('section-4', 'mcq', Number(currentConfig.sections.s4.score) || 0, stats, 'Câu 4');
+            }
+            if (currentConfig.sections.s5 && currentConfig.sections.s5.enabled) {
+                totalAchievedScore += gradeSection('section-5', 'fill', Number(currentConfig.sections.s5.score) || 0, stats, 'Câu 5');
+            }
+
+            // Làm tròn 2 chữ số thập phân
+            totalAchievedScore = Math.round(totalAchievedScore * 100) / 100;
+
+            const correctCount = stats.correct;
+            const totalCount = stats.total;
+            const wrongQuestions = stats.wrongQuestionsList.length > 0 ? stats.wrongQuestionsList.join(', ') : 'Không có';
+            const wrongDetails = stats.wrongDetailsList.length > 0 ? stats.wrongDetailsList.join('; ') : 'Không có';
+
+            // Hiển thị bảng điểm trên giao diện
+            document.getElementById('studentNameResult').innerText =
+                "Học sinh: " + name + (className ? " - Lớp: " + className : "");
+            document.getElementById('studentStatsResult').innerText =
+                `Đúng ${correctCount}/${totalCount} ý`;
+            document.getElementById('finalScoreDisplay').innerText = totalAchievedScore;
+
+            const rb = document.getElementById('resultBox');
+            rb.classList.remove('hidden');
+            setTimeout(() => {
+                rb.classList.remove('scale-95');
+                rb.classList.add('scale-100');
+            }, 50);
+
+            // Khóa nút nộp bài & thông tin học sinh để tránh gửi trùng
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            nameInput.disabled = true;
+            classInput.disabled = true;
+            submitBtn.innerText = "ĐANG LƯU KẾT QUẢ...";
+            submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            isSubmitted = true;
+
+            rb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Xác định URL Web App Google Apps Script
+            const WEB_APP_URL = (currentConfig.webAppUrl || "").trim() || GOOGLE_SCRIPT_URL;
+
+            // Dữ liệu khớp chính xác thứ tự cột A -> G trong sheet KETQUA (cột H là thời gian do Apps Script tự tạo)
+            const payload = {
+                name: name,                      // Cột A: Họ và Tên
+                className: className,            // Cột B: Lớp
+                score: totalAchievedScore,       // Cột C: Điểm
+                correctCount: correctCount,      // Cột D: Số câu đúng
+                wrongQuestions: wrongQuestions,  // Cột E: Tên câu sai
+                wrongDetails: wrongDetails,      // Cột F: Ý sai trong câu
+                totalCount: totalCount           // Cột G: Tổng số câu
+            };
+
+            if (WEB_APP_URL && WEB_APP_URL !== "URL_WEB_APP_CUA_BAN") {
+                fetch(WEB_APP_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                }).then(() => {
+                    submitBtn.innerText = "ĐÃ NỘP BÀI & LƯU ĐIỂM";
+                    showAlert("Thành công", "Bài làm của em đã được chấm điểm và gửi lưu vào bảng kết quả của giáo viên!");
+                }).catch(err => {
+                    submitBtn.innerText = "ĐÃ NỘP BÀI (CHƯA LƯU ĐƯỢC)";
+                    console.error("Lỗi gửi dữ liệu Google Sheets:", err);
+                    showAlert("Đã chấm điểm", "Điểm số đã hiển thị trên màn hình, nhưng chưa thể kết nối để lưu về máy chủ. Em vui lòng chụp màn hình kết quả gửi thầy/cô nhé!");
+                });
+            } else {
+                submitBtn.innerText = "ĐÃ NỘP BÀI";
+            }
+        }
+
+        /**
+         * Chấm điểm chi tiết từng khu vực bài tập theo dạng câu hỏi
+         */
+        function gradeSection(sectionId, type, maxScore, stats, questionLabel) {
+            const section = document.getElementById(sectionId);
+            if (!section) return 0;
+            const blocks = section.querySelectorAll('.q-block');
+            if (blocks.length === 0) return 0;
+
+            let correctCount = 0;
+            let answeredCount = 0;
+            let totalItems = blocks.length;
+            const sectionWrongItems = [];
+
+            blocks.forEach((block, blockIdx) => {
+                let isCorrect = false;
+                let isAnswered = false;
+                const feedbackMsg = block.querySelector('.feedback-msg');
+
+                if (type === 'mcq' || type === 'tf') {
+                    const radios = block.querySelectorAll('input[type="radio"]');
+                    const correctVal = block.getAttribute('data-correct');
+                    const subLabelEl = block.querySelector('p b');
+                    const subLabel = subLabelEl ? subLabelEl.innerText.replace(':', '').trim() : `${questionLabel}.${blockIdx + 1}`;
+                    let userVal = null;
+
+                    radios.forEach(r => {
+                        r.disabled = true;
+                        if (r.checked) {
+                            userVal = r.value;
+                            isAnswered = true;
+                        }
+                    });
+
+                    block.classList.add('rounded-xl', 'p-3', 'border');
+
+                    if (userVal === correctVal) {
+                        isCorrect = true;
+                        block.classList.add('correct-answer');
+                        if (feedbackMsg) {
+                            feedbackMsg.innerHTML = '<span class="correct-icon text-green-700 font-semibold">Đúng!</span>';
+                            feedbackMsg.classList.remove('hidden');
+                        }
+                    } else if (userVal) {
+                        block.classList.add('wrong-answer');
+                        sectionWrongItems.push(`${subLabel} chọn ${userVal} (đúng: ${correctVal})`);
+                        if (feedbackMsg) {
+                            feedbackMsg.innerHTML = `<span class="wrong-icon text-red-700 font-semibold">Sai.</span> <span class="show-correct-text">Đáp án đúng là: ${correctVal}</span>`;
+                            feedbackMsg.classList.remove('hidden');
+                        }
+                    } else {
+                        block.classList.add('missed-answer', 'border-2');
+                        sectionWrongItems.push(`${subLabel} bỏ trống (đúng: ${correctVal})`);
+                        if (feedbackMsg) {
+                            feedbackMsg.innerHTML = `<span class="text-amber-700 font-semibold">Chưa chọn đáp án.</span> <span class="show-correct-text">Đáp án đúng là: ${correctVal}</span>`;
+                            feedbackMsg.classList.remove('hidden');
+                        }
+                    }
+                } else if (type === 'match') {
+                    const select = block.querySelector('select');
+                    select.disabled = true;
+                    const userVal = select.value;
+                    const correctVal = block.getAttribute('data-correct');
+                    const icon = block.querySelector('.feedback-icon');
+                    const itemText = block.querySelector('span')?.innerText.trim() || `ý ${blockIdx + 1}`;
+
+                    if (userVal) isAnswered = true;
+
+                    if (userVal === correctVal) {
+                        isCorrect = true;
+                        block.classList.add('correct-answer');
+                        if (icon) icon.classList.add('correct-icon');
+                    } else if (userVal) {
+                        block.classList.add('wrong-answer');
+                        if (icon) icon.classList.add('wrong-icon');
+                        block.insertAdjacentHTML(
+                            'beforeend',
+                            `<div class="w-full text-xs text-red-700 font-medium mt-1">Đáp án đúng: ${correctVal}</div>`
+                        );
+                        sectionWrongItems.push(`${itemText} (chọn ${userVal}, đúng ${correctVal})`);
+                    } else {
+                        block.classList.add('missed-answer', 'border-2');
+                        block.insertAdjacentHTML(
+                            'beforeend',
+                            `<div class="w-full text-xs text-amber-800 font-medium mt-1">Chưa chọn &ndash; Đáp án đúng: ${correctVal}</div>`
+                        );
+                        sectionWrongItems.push(`${itemText} (bỏ trống, đúng ${correctVal})`);
+                    }
+                } else if (type === 'fill') {
+                    const inputs = block.querySelectorAll('input[type="text"], select');
+                    let blockCorrects = 0;
+                    totalItems += (inputs.length - 1);
+
+                    const displayAnswers = [];
+
+                    inputs.forEach((inp, inpIdx) => {
+                        inp.disabled = true;
+                        const rawVal = inp.value.trim();
+                        const userVal = rawVal.toLowerCase();
+                        const acceptableAnswers = inp.getAttribute('data-answer').toLowerCase().split('|');
+                        const displayCorrectKey = inp.getAttribute('data-answer').split('|')[0];
+
+                        // Lấy nhãn hiển thị thân thiện từ thẻ <option> nếu là dropdown
+                        let friendlyCorrect = displayCorrectKey;
+                        if (inp.tagName === 'SELECT') {
+                            const matchedOption = Array.from(inp.options).find(
+                                opt => opt.value.toLowerCase() === displayCorrectKey.toLowerCase()
+                            );
+                            if (matchedOption) friendlyCorrect = matchedOption.textContent.trim();
+                        }
+                        displayAnswers.push(`(${inpIdx + 1}) ${friendlyCorrect}`);
+
+                        if (userVal !== "") answeredCount++;
+
+                        if (acceptableAnswers.includes(userVal)) {
+                            blockCorrects++;
+                            inp.classList.remove('border-violet-500', 'border-purple-400', 'bg-white', 'bg-violet-50');
+                            inp.classList.add('bg-green-100', 'text-green-800', 'border-green-500');
+                        } else if (userVal !== "") {
+                            inp.classList.remove('border-violet-500', 'border-purple-400', 'bg-white', 'bg-violet-50');
+                            inp.classList.add('bg-red-100', 'text-red-800', 'border-red-500');
+                            inp.title = "Đáp án đúng: " + friendlyCorrect;
+                            sectionWrongItems.push(`ý ${inpIdx + 1} (chọn: ${rawVal}, đúng: ${displayCorrectKey})`);
+                        } else {
+                            inp.classList.remove('border-violet-500', 'border-purple-400', 'bg-white', 'bg-violet-50');
+                            inp.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-500');
+                            sectionWrongItems.push(`ý ${inpIdx + 1} (bỏ trống, đúng: ${displayCorrectKey})`);
+                        }
+                    });
+                    correctCount += blockCorrects;
+
+                    if (feedbackMsg) {
+                        if (blockCorrects === inputs.length) {
+                            feedbackMsg.innerHTML = `<span class="correct-icon text-green-700 font-semibold">Chính xác hoàn toàn (${blockCorrects}/${inputs.length} ý)!</span>`;
+                        } else {
+                            feedbackMsg.innerHTML = `<span class="wrong-icon text-red-700 font-semibold">Đúng ${blockCorrects}/${inputs.length} ý.</span> <span class="show-correct-text">Đáp án đúng: ${displayAnswers.join(' ; ')}</span>`;
+                        }
+                        feedbackMsg.classList.remove('hidden');
+                    }
+                } else if (type === 'dragdrop') {
+                    const dropzone = block.querySelector('.dropzone');
+                    const expectedMatch = block.getAttribute('data-correct');
+                    const posLabel = block.querySelector('span')?.innerText.trim() || `Vị trí ${blockIdx + 1}`;
+                    const child = dropzone.firstElementChild;
+
+                    if (child) {
+                        isAnswered = true;
+                        const childMatch = child.getAttribute('data-match');
+                        if (childMatch === expectedMatch) {
+                            isCorrect = true;
+                            dropzone.classList.add('bg-green-100', 'border-green-500', 'border-solid');
+                        } else {
+                            dropzone.classList.add('bg-red-100', 'border-red-500', 'border-solid');
+                            sectionWrongItems.push(`${posLabel} (xếp ${childMatch}, đúng ${expectedMatch})`);
+                        }
+                        child.removeAttribute('onclick');
+                        child.setAttribute('draggable', 'false');
+                        child.classList.remove('selected', 'draggable');
+                    } else {
+                        dropzone.classList.add('bg-amber-50', 'border-amber-500', 'border-solid');
+                        sectionWrongItems.push(`${posLabel} (bỏ trống, đúng ${expectedMatch})`);
+                    }
+                }
+
+                if (type !== 'fill') {
+                    if (isAnswered) answeredCount++;
+                    if (isCorrect) correctCount++;
+                }
+            });
+
+            // Cộng dồn thống kê toàn bài
+            stats.correct += correctCount;
+            stats.answered += answeredCount;
+            stats.total += totalItems;
+
+            if (sectionWrongItems.length > 0 && questionLabel) {
+                stats.wrongQuestionsList.push(questionLabel);
+                stats.wrongDetailsList.push(`${questionLabel}: ${sectionWrongItems.join(', ')}`);
+            }
+
+            // Hiển thị giải thích khoa học cho Câu 3 (Sắp xếp)
+            if (sectionId === 'section-3') {
+                const s3Feedback = document.getElementById('s3-feedback');
+                if (s3Feedback) {
+                    const explanation = 'Do <i>E</i><sup>&deg;</sup>(Ag<sup>+</sup>/Ag) = +0,80 V &gt; <i>E</i><sup>&deg;</sup>(Cu<sup>2+</sup>/Cu) = +0,34 V &gt; <i>E</i><sup>&deg;</sup>(Fe<sup>2+</sup>/Fe) = &minus;0,44 V nên thứ tự ion bị khử tại cathode từ đầu tiên đến sau cùng là: <b>Ag<sup>+</sup> &rarr; Cu<sup>2+</sup> &rarr; Fe<sup>2+</sup></b>.';
+                    if (correctCount === totalItems) {
+                        s3Feedback.innerHTML = `<span class="correct-icon text-green-700 font-bold">Chính xác!</span> <span class="text-green-700">${explanation}</span>`;
+                    } else {
+                        s3Feedback.innerHTML = `<span class="wrong-icon text-red-700 font-bold">Chưa chính xác.</span> <span class="text-green-700 font-medium">${explanation}</span>`;
+                    }
+                    s3Feedback.classList.remove('hidden');
+                }
+            }
+
+            if (totalItems === 0) return 0;
+            return (correctCount / totalItems) * maxScore;
+        }
+
+        // --- Xử lý Kéo thả (Chuột PC + Cảm ứng Mobile + Chạm chọn) ---
+        let draggedItem = null;
+        let selectedItem = null;
+
+        /**
+         * Thiết lập sự kiện kéo thả và cảm ứng cho các thẻ ion và ô thả ở Câu 3
+         */
+        function setupDragAndDrop() {
+            const draggables = document.querySelectorAll('.draggable');
+            const dropzones = document.querySelectorAll('.dropzone');
+            const dragPool = document.getElementById('drag-pool');
+            if (!dragPool) return;
+
+            let draggedTouchItem = null;
+            let ghost = null;
+            let initialX = 0;
+            let initialY = 0;
+            let touchMoved = false;
+
+            draggables.forEach(draggable => {
+                // Kéo thả bằng chuột trên máy tính
+                draggable.addEventListener('dragstart', (e) => {
+                    if (isSubmitted) {
+                        e.preventDefault();
+                        return;
+                    }
+                    draggedItem = draggable;
+                    e.dataTransfer.setData('text/plain', draggable.id);
+                    setTimeout(() => { draggable.style.opacity = '0.5'; }, 0);
+                });
+
+                draggable.addEventListener('dragend', () => {
+                    draggable.style.opacity = '1';
+                    draggedItem = null;
+                });
+
+                // Kéo thả bằng cảm ứng trên điện thoại / máy tính bảng
+                draggable.addEventListener('touchstart', (e) => {
+                    if (isSubmitted) return;
+                    draggedTouchItem = draggable;
+                    const touch = e.touches[0];
+                    initialX = touch.clientX;
+                    initialY = touch.clientY;
+                    touchMoved = false;
+                }, { passive: true });
+
+                draggable.addEventListener('touchmove', (e) => {
+                    if (!draggedTouchItem || isSubmitted) return;
+                    const touch = e.touches[0];
+
+                    if (!touchMoved && (Math.abs(touch.clientX - initialX) > 6 || Math.abs(touch.clientY - initialY) > 6)) {
+                        touchMoved = true;
+
+                        // Tạo bản sao ảo đi theo ngón tay
+                        ghost = draggable.cloneNode(true);
+                        ghost.classList.add('fixed', 'opacity-80', 'pointer-events-none', 'z-[9999]');
+                        const rect = draggable.getBoundingClientRect();
+                        ghost.dataset.offsetX = String(touch.clientX - rect.left);
+                        ghost.dataset.offsetY = String(touch.clientY - rect.top);
+                        ghost.style.width = rect.width + 'px';
+                        ghost.style.height = rect.height + 'px';
+                        ghost.style.margin = '0';
+                        ghost.style.transition = 'none';
+                        document.body.appendChild(ghost);
+                    }
+
+                    if (touchMoved && ghost) {
+                        e.preventDefault(); // Chặn cuộn trang khi đang kéo thẻ
+                        ghost.style.left = (touch.clientX - parseFloat(ghost.dataset.offsetX)) + 'px';
+                        ghost.style.top = (touch.clientY - parseFloat(ghost.dataset.offsetY)) + 'px';
+                    }
+                }, { passive: false });
+
+                draggable.addEventListener('touchend', (e) => {
+                    if (!draggedTouchItem) return;
+
+                    if (touchMoved) {
+                        if (ghost) {
+                            ghost.remove();
+                            ghost = null;
+                        }
+
+                        const touch = e.changedTouches[0];
+                        const prevPointerEvents = draggedTouchItem.style.pointerEvents;
+                        draggedTouchItem.style.pointerEvents = 'none';
+                        const target = document.elementFromPoint(touch.clientX, touch.clientY);
+                        draggedTouchItem.style.pointerEvents = prevPointerEvents;
+
+                        if (target) {
+                            const zone = target.closest('.dropzone, #drag-pool');
+                            if (zone) {
+                                if (zone.id === 'drag-pool') {
+                                    dragPool.appendChild(draggedTouchItem);
+                                } else if (zone.classList.contains('dropzone')) {
+                                    if (zone.children.length > 0 && zone.firstElementChild !== draggedTouchItem) {
+                                        dragPool.appendChild(zone.firstElementChild);
+                                    }
+                                    zone.appendChild(draggedTouchItem);
+                                }
+                            }
+                        }
+                        if (e.cancelable) e.preventDefault();
+                        draggedTouchItem.classList.remove('selected');
+                        selectedItem = null;
+                    }
+
+                    draggedTouchItem = null;
+                    touchMoved = false;
+                });
+
+                draggable.addEventListener('touchcancel', () => {
+                    if (ghost) {
+                        ghost.remove();
+                        ghost = null;
+                    }
+                    draggedTouchItem = null;
+                    touchMoved = false;
+                });
+            });
+
+            // Hàm đưa thẻ vào ô đích (đẩy thẻ cũ về kho nếu ô đã có thẻ)
+            const handleDrop = (zone, e) => {
+                if (e) e.preventDefault();
+                zone.classList.remove('dragover');
+                if (isSubmitted) return;
+
+                const incoming = draggedItem || selectedItem;
+                if (!incoming) return;
+
+                if (zone.id !== 'drag-pool' && zone.children.length > 0 && zone.firstElementChild !== incoming) {
+                    dragPool.appendChild(zone.firstElementChild);
+                }
+
+                zone.appendChild(incoming);
+                incoming.classList.remove('selected');
+                if (incoming === selectedItem) selectedItem = null;
+            };
+
+            dropzones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (!isSubmitted) zone.classList.add('dragover');
+                });
+                zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+                zone.addEventListener('drop', (e) => handleDrop(zone, e));
+
+                // Hỗ trợ chạm chọn -> chạm ô thả (hoặc chạm ô có thẻ để trả lại kho)
+                zone.addEventListener('click', (e) => {
+                    if (isSubmitted) return;
+                    if (selectedItem) {
+                        handleDrop(zone, e);
+                    } else if (zone.children.length > 0) {
+                        dragPool.appendChild(zone.firstElementChild);
+                    }
+                });
+            });
+
+            // Hỗ trợ kéo/chạm trả thẻ về kho
+            dragPool.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!isSubmitted) dragPool.classList.add('dragover');
+            });
+            dragPool.addEventListener('dragleave', () => dragPool.classList.remove('dragover'));
+            dragPool.addEventListener('drop', (e) => handleDrop(dragPool, e));
+            dragPool.addEventListener('click', (e) => {
+                if (isSubmitted) return;
+                if (selectedItem && e.target === dragPool) {
+                    handleDrop(dragPool, e);
+                }
+            });
+        }
+
+        /**
+         * Xử lý chạm chọn một thẻ ion (tiện thao tác trên điện thoại mà không cần kéo)
+         */
+        function handleItemClick(el, e) {
+            if (isSubmitted) return;
+            if (e && typeof e.stopPropagation === 'function') {
+                e.stopPropagation();
+            }
+            if (selectedItem === el) {
+                el.classList.remove('selected');
+                selectedItem = null;
+            } else {
+                if (selectedItem) selectedItem.classList.remove('selected');
+                el.classList.add('selected');
+                selectedItem = el;
+            }
+        }
+
+        // --- Bảng Quản Trị Giáo Viên (mật khẩu mặc định: 1230) ---
+        function promptAdmin() {
+            const pwdInput = document.getElementById('adminPwd');
+            pwdInput.value = "";
+            document.getElementById('pwdError').classList.add('hidden');
+            const m = document.getElementById('pwdModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            setTimeout(() => pwdInput.focus(), 50);
+        }
+
+        function closePwdModal() {
+            const m = document.getElementById('pwdModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function verifyPwd() {
+            const p = document.getElementById('adminPwd').value;
+            if (p === '1230') {
+                closePwdModal();
+                openAdmin();
+            } else {
+                document.getElementById('pwdError').classList.remove('hidden');
+            }
+        }
+
+        function openAdmin() {
+            document.getElementById('admin-title').value = currentConfig.title;
+            document.getElementById('admin-totalScore').value = currentConfig.totalScore;
+            document.getElementById('admin-webAppUrl').value = currentConfig.webAppUrl || GOOGLE_SCRIPT_URL;
+
+            const container = document.getElementById('admin-sections-config');
+            container.innerHTML = "";
+
+            for (const key in currentConfig.sections) {
+                const s = currentConfig.sections[key];
+                const html = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-white rounded-lg border border-purple-100">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="chk-${key}" class="w-5 h-5 accent-purple-700" ${s.enabled ? 'checked' : ''} onchange="checkAdminPoints()">
+                            <label for="chk-${key}" class="font-medium text-gray-800">${s.name}</label>
+                        </div>
+                        <div class="flex items-center justify-end gap-2">
+                            <label for="pts-${key}" class="text-sm text-gray-500">Điểm:</label>
+                            <input type="number" id="pts-${key}" value="${s.score}" step="0.5" min="0" class="w-20 border border-purple-200 rounded p-1 text-center font-semibold text-purple-800 focus:ring-2 focus:ring-purple-400 outline-none" oninput="checkAdminPoints()" onchange="checkAdminPoints()">
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            }
+
+            const m = document.getElementById('customModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            checkAdminPoints();
+        }
+
+        function closeAdmin() {
+            const m = document.getElementById('customModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function checkAdminPoints() {
+            let sum = 0;
+            const target = parseFloat(document.getElementById('admin-totalScore').value) || 0;
+            for (const key in currentConfig.sections) {
+                const chk = document.getElementById(`chk-${key}`);
+                const pts = parseFloat(document.getElementById(`pts-${key}`).value) || 0;
+                if (chk && chk.checked) {
+                    sum += pts;
+                }
+            }
+            sum = Math.round(sum * 100) / 100;
+
+            const warn = document.getElementById('admin-warning');
+            document.getElementById('sumPts').innerText = sum;
+            document.getElementById('tgtPts').innerText = target;
+
+            if (Math.abs(sum - target) > 0.01) {
+                warn.classList.remove('hidden');
+                return false;
+            } else {
+                warn.classList.add('hidden');
+                return true;
+            }
+        }
+
+        function saveAdmin() {
+            if (!checkAdminPoints()) {
+                showAlert("Lỗi thiết lập điểm", "Tổng điểm phân bổ các phần không khớp với Tổng điểm toàn phiếu. Vui lòng điều chỉnh lại!");
+                return;
+            }
+
+            currentConfig.title = document.getElementById('admin-title').value.trim() || defaultConfig.title;
+            currentConfig.totalScore = parseFloat(document.getElementById('admin-totalScore').value) || 10;
+            currentConfig.webAppUrl = document.getElementById('admin-webAppUrl').value.trim();
+
+            for (const key in currentConfig.sections) {
+                const chk = document.getElementById(`chk-${key}`);
+                const pts = document.getElementById(`pts-${key}`);
+                if (chk) currentConfig.sections[key].enabled = chk.checked;
+                if (pts) currentConfig.sections[key].score = parseFloat(pts.value) || 0;
+            }
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+            } catch (e) {
+                console.error("Lỗi lưu cấu hình:", e);
+            }
+
+            closeAdmin();
+            initApp();
+            showAlert("Thành công", "Đã lưu cấu hình mới và cập nhật giao diện!");
+        }
+
+        // Hỗ trợ phím tắt Enter (mật khẩu) và Escape (đóng modal)
+        document.addEventListener("DOMContentLoaded", () => {
+            const adminPwd = document.getElementById('adminPwd');
+            if (adminPwd) {
+                adminPwd.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        verifyPwd();
+                    }
+                });
+            }
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    closeAlert();
+                    closePwdModal();
+                    closeAdmin();
+                }
+            });
+        });
+
+        // Khởi chạy ứng dụng an toàn sau khi tải xong toàn bộ trang
+        window.onload = function () {
+            try {
+                initApp();
+            } catch (err) {
+                console.error("Lỗi khởi tạo phiếu học tập:", err);
+            }
+        };
+    </script>
+</body>
+</html>
